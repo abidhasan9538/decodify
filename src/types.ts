@@ -35,6 +35,8 @@ export interface LevelDef {
   name: string;
   /** Visual theme. Defaults to `meadow`. */
   theme?: ThemeName;
+  /** Optional background for the play scene. */
+  backdrop?: BackdropName;
   /** Optional override; defaults to GAME.TILE_SIZE (32). */
   tileSize?: number;
   /** Where the player appears, in tile units. */
@@ -50,6 +52,7 @@ export interface LevelDef {
 }
 
 export type ThemeName = 'meadow' | 'cave' | 'dusk' | 'winter';
+export type BackdropName = 'dark-planet' | 'deep-night';
 
 /** Theme colours + which tile textures to draw. */
 export interface Theme {

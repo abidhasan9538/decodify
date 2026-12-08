@@ -63,8 +63,8 @@ level restores the count you had when you entered it, and a new run starts at ze
 | :--- | :--- | :--- |
 | 1-1 | First Steps | starter level, winter reskin, the Archivist sets up the story |
 | 1-2 | The Toolkit | starter level (springs, moving platform), winter reskin |
-| 1-3 | First Word | **new.** Spell HOP to clear a 5-tall wall; an `S` decoy after a second `HOP` breaks your word unless you jump it |
-| 1-4 | Thin Ice | **new.** `H I C E` teaches that only the ending counts; freeze a pool, re-spell HOP for a wall, then ICE again on a plateau |
+| 1-3 | First Word | Spell HOP to clear two tall walls. Jump over the `S` decoy, then reach a safe landing and a wide arena beneath a purple planet. |
+| 1-4 | Thin Ice | Spell ICE, HOP, then ICE again to cross the pools and climb the wall. The exit is beyond a wide, dry arena under a darker sky. |
 | 1-5 | Small Talk | **new.** TINY crawl tunnels under blocks too tall to jump; Smudges guard the letters |
 | 1-6 | The Long Word | **new.** GHOST rune-walls plus every earlier word in one run |
 

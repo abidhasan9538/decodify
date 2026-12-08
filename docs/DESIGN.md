@@ -84,8 +84,8 @@ New levels teach one idea each, then combine them.
 
 | Id | Name | Teaches | Beat-by-beat |
 |---|---|---|---|
-| 1-3 | First Word | HOP, breaking a word | Oracle: "Some walls only bow to a bigger leap." H, O, P stones in a row, then a 5-tile wall. After it, a lone `X` stone sits before a second 5-tile wall: touch it and HOP breaks, so you walk back to re-spell. |
-| 1-4 | Thin Ice | ICE, switching words | 9-tile water pool (needs ICE). On the far side, a 5-tile wall needs HOP, so you re-spell mid-level. Decoy stones teach suffix matching: `H I C E` still gives ICE. |
+| 1-3 | First Word | HOP, breaking a word | Spell HOP for the first wall. Spell it again and jump over the `S` before the second wall. After the Walker, a raised landing leads to a flat arena and the exit. A large planet hangs in the purple sky. |
+| 1-4 | Thin Ice | ICE, switching words | `H I C E` gives ICE for the first pool. Spell HOP for the climb, then ICE for the second pool. A wide, dry arena leads to the exit under a darker sky. |
 | 1-5 | Small Talk | TINY, Smudge | crawl tunnels with stones inside them. Smudges patrol near stone rows and erase letters. Ending: TINY through a crawl into the goal. |
 | 1-6 | The Long Word (stretch) | GHOST, everything | runewalls, water, crawl and Smudges together. GHOST is 5 letters, so the whole buffer must be clean. |
 
