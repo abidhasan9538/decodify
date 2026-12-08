@@ -54,6 +54,9 @@ The HUD shows your 5 letter slots, the active power, and which words your newest
 become (`→ HOP / GHOST`), so the rule teaches itself. Completing a word triggers a short hitstop, a
 chime, a camera punch-in and a **DECODED** banner; breaking one cracks the slots with a buzz.
 
+The HUD also counts enemies defeated by stomping. Kills carry into the next level. Restarting a
+level restores the count you had when you entered it, and a new run starts at zero.
+
 ## Levels
 
 | Id | Name | What's new |

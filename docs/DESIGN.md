@@ -73,6 +73,10 @@ An ink blot that patrols like `Walker` (copy `src/entities/enemies/Walker.ts`).
 - Stomp it to destroy it (not possible while TINY).
 - Visual: a wobbling blot with one eye. On erase, a black ink splash flies off the letter slot in the HUD.
 
+Each enemy defeated by a stomp adds one to the HUD kill counter. Completing a level carries the
+total into the next level. Restarting after a death or restarting manually restores the total from
+when the level began. A new run starts at zero.
+
 ## 6. Levels
 
 The starter levels 1-1 and 1-2 stay first (reskinned to `winter`, plus one Oracle line each).

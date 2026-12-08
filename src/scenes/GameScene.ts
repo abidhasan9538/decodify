@@ -259,6 +259,7 @@ export class GameScene extends Phaser.Scene {
 
     if (stomping) {
       enemy.kill();
+      gameState.addKill();
       player.bounce();
       sfx.stomp();
       gameState.addScore(enemy.points);
