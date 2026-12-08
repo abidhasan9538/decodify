@@ -84,6 +84,11 @@ class InputManager {
     this.jumpQueued = false;
   }
 
+  clearForModal(): void {
+    this.onBlur();
+    this.clearTransient();
+  }
+
   destroy(): void {
     if (typeof window === 'undefined') return;
     window.removeEventListener('keydown', this.onKeyDown);

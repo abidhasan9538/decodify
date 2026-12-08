@@ -1,0 +1,394 @@
+[
+  {
+    "file": "vael_idle.png",
+    "frameWidth": 96,
+    "frameHeight": 128,
+    "frames": 6,
+    "frameRate": 6,
+    "loop": true
+  },
+  {
+    "file": "vael_cast.png",
+    "frameWidth": 96,
+    "frameHeight": 128,
+    "frames": 4,
+    "frameRate": 12,
+    "loop": false
+  },
+  {
+    "file": "vael_slam.png",
+    "frameWidth": 96,
+    "frameHeight": 128,
+    "frames": 5,
+    "frameRate": 12,
+    "loop": false
+  },
+  {
+    "file": "vael_drift.png",
+    "frameWidth": 96,
+    "frameHeight": 128,
+    "frames": 4,
+    "frameRate": 8,
+    "loop": false
+  },
+  {
+    "file": "vael_hurt.png",
+    "frameWidth": 96,
+    "frameHeight": 128,
+    "frames": 2,
+    "frameRate": 10,
+    "loop": false
+  },
+  {
+    "file": "vael_death.png",
+    "frameWidth": 96,
+    "frameHeight": 128,
+    "frames": 8,
+    "frameRate": 8,
+    "loop": false
+  },
+  {
+    "file": "vael_portrait.png",
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "frames": 2,
+    "frameRate": 6,
+    "loop": false
+  },
+  {
+    "file": "bulwark_idle.png",
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "frames": 4,
+    "frameRate": 6,
+    "loop": true
+  },
+  {
+    "file": "bulwark_move.png",
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "frames": 6,
+    "frameRate": 10,
+    "loop": true
+  },
+  {
+    "file": "bulwark_telegraph.png",
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "frames": 3,
+    "frameRate": 8,
+    "loop": false
+  },
+  {
+    "file": "bulwark_attack.png",
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "frames": 4,
+    "frameRate": 12,
+    "loop": false
+  },
+  {
+    "file": "bulwark_hurt.png",
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "frames": 2,
+    "frameRate": 10,
+    "loop": false
+  },
+  {
+    "file": "bulwark_defeat.png",
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "frames": 4,
+    "frameRate": 8,
+    "loop": false
+  },
+  {
+    "file": "kael_portrait_hollow.png",
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "frames": 1,
+    "frameRate": 6,
+    "loop": false
+  },
+  {
+    "file": "choir_idle.png",
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "frames": 4,
+    "frameRate": 6,
+    "loop": true
+  },
+  {
+    "file": "choir_move.png",
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "frames": 6,
+    "frameRate": 10,
+    "loop": true
+  },
+  {
+    "file": "choir_telegraph.png",
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "frames": 3,
+    "frameRate": 8,
+    "loop": false
+  },
+  {
+    "file": "choir_attack.png",
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "frames": 4,
+    "frameRate": 12,
+    "loop": false
+  },
+  {
+    "file": "choir_hurt.png",
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "frames": 2,
+    "frameRate": 10,
+    "loop": false
+  },
+  {
+    "file": "choir_defeat.png",
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "frames": 4,
+    "frameRate": 8,
+    "loop": false
+  },
+  {
+    "file": "ysolde_portrait_hollow.png",
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "frames": 1,
+    "frameRate": 6,
+    "loop": false
+  },
+  {
+    "file": "unseen_idle.png",
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "frames": 4,
+    "frameRate": 6,
+    "loop": true
+  },
+  {
+    "file": "unseen_move.png",
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "frames": 6,
+    "frameRate": 10,
+    "loop": true
+  },
+  {
+    "file": "unseen_telegraph.png",
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "frames": 3,
+    "frameRate": 8,
+    "loop": false
+  },
+  {
+    "file": "unseen_attack.png",
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "frames": 4,
+    "frameRate": 12,
+    "loop": false
+  },
+  {
+    "file": "unseen_hurt.png",
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "frames": 2,
+    "frameRate": 10,
+    "loop": false
+  },
+  {
+    "file": "unseen_defeat.png",
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "frames": 4,
+    "frameRate": 8,
+    "loop": false
+  },
+  {
+    "file": "unseen_copy.png",
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "frames": 1,
+    "frameRate": 6,
+    "loop": false
+  },
+  {
+    "file": "rho_portrait_hollow.png",
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "frames": 1,
+    "frameRate": 6,
+    "loop": false
+  },
+  {
+    "file": "kael_spirit_idle.png",
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "frames": 4,
+    "frameRate": 6,
+    "loop": true
+  },
+  {
+    "file": "kael_spirit_attack.png",
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "frames": 4,
+    "frameRate": 12,
+    "loop": false
+  },
+  {
+    "file": "kael_spirit_appear.png",
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "frames": 4,
+    "frameRate": 10,
+    "loop": false
+  },
+  {
+    "file": "kael_portrait_fallen.png",
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "frames": 1,
+    "frameRate": 6,
+    "loop": false
+  },
+  {
+    "file": "ysolde_spirit_idle.png",
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "frames": 4,
+    "frameRate": 6,
+    "loop": true
+  },
+  {
+    "file": "ysolde_spirit_attack.png",
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "frames": 4,
+    "frameRate": 12,
+    "loop": false
+  },
+  {
+    "file": "ysolde_spirit_appear.png",
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "frames": 4,
+    "frameRate": 10,
+    "loop": false
+  },
+  {
+    "file": "ysolde_portrait_fallen.png",
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "frames": 1,
+    "frameRate": 6,
+    "loop": false
+  },
+  {
+    "file": "rho_spirit_idle.png",
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "frames": 4,
+    "frameRate": 6,
+    "loop": true
+  },
+  {
+    "file": "rho_spirit_attack.png",
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "frames": 4,
+    "frameRate": 12,
+    "loop": false
+  },
+  {
+    "file": "rho_spirit_appear.png",
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "frames": 4,
+    "frameRate": 10,
+    "loop": false
+  },
+  {
+    "file": "rho_portrait_fallen.png",
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "frames": 1,
+    "frameRate": 6,
+    "loop": false
+  },
+  {
+    "file": "nullcodex.png",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 3,
+    "frameRate": 12,
+    "loop": false
+  },
+  {
+    "file": "fx_ink_orb.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 4,
+    "frameRate": 12,
+    "loop": true
+  },
+  {
+    "file": "fx_ice_lance.png",
+    "frameWidth": 24,
+    "frameHeight": 8,
+    "frames": 2,
+    "frameRate": 12,
+    "loop": true
+  },
+  {
+    "file": "fx_gaze_light.png",
+    "frameWidth": 32,
+    "frameHeight": 12,
+    "frames": 4,
+    "frameRate": 12,
+    "loop": true
+  },
+  {
+    "file": "fx_gaze_dark.png",
+    "frameWidth": 32,
+    "frameHeight": 12,
+    "frames": 4,
+    "frameRate": 12,
+    "loop": true
+  },
+  {
+    "file": "fx_impact.png",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 5,
+    "frameRate": 12,
+    "loop": true
+  },
+  {
+    "file": "fx_spirit_wisp.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 4,
+    "frameRate": 12,
+    "loop": true
+  },
+  {
+    "file": "fx_dark_wisp.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 4,
+    "frameRate": 12,
+    "loop": true
+  }
+]

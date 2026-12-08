@@ -68,4 +68,21 @@ describe('validateLevel', () => {
     const { errors } = validateLevel(level({ map: [] }));
     expect(errors.join('\n')).toContain('non-empty');
   });
+
+  it('rejects a missing player start', () => {
+    const { errors } = validateLevel(level({ playerStart: undefined }));
+    expect(errors.join('\n')).toContain('playerStart');
+  });
+
+  it('requires a boss arena floor and an exit beyond the gate', () => {
+    const map = Array<string>(8).fill('..............');
+    map[6] = '#####.########';
+    const { errors } = validateLevel(level({
+      map,
+      objects: [{ type: 'goal', x: 8, y: 5 }],
+      story: { arena: { boss: 'kael', left: 2, right: 11, floor: 6 } },
+    }));
+    expect(errors.join('\n')).toContain('continuous solid floor');
+    expect(errors.join('\n')).toContain('exit beyond');
+  });
 });

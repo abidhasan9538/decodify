@@ -2,10 +2,12 @@ import Phaser from 'phaser';
 import { GAME, SCENES } from '@/config/game';
 import { loadTuningOverrides } from '@/config/physics';
 import { resolveTheme } from '@/config/theme';
-import { registerAnimations } from '@/core/animations';
+import { registerAnimations, registerVisualAnimations } from '@/core/animations';
 import { createBackground } from '@/core/background';
 import { createGameTextures } from '@/core/textures';
 import { PLAYER_SPEC } from '@/content/player';
+import { LEVEL_ONE_ART, preloadLevelOneArt } from '@/content/levelOneArt';
+import { preloadStoryArt, registerStoryArt } from '@/content/storyArt';
 import { save } from '@/systems/SaveManager';
 
 /**
@@ -39,6 +41,8 @@ export class PreloadScene extends Phaser.Scene {
   }
 
   preload(): void {
+    preloadLevelOneArt(this);
+    preloadStoryArt(this);
     // Ready-made examples live in public/assets/demo-*.png. Uncomment to try
     // them before drawing your own (see docs/CHARACTERS.md).
     // this.load.spritesheet('demo-hero', 'assets/demo-hero.png', {
@@ -68,6 +72,8 @@ export class PreloadScene extends Phaser.Scene {
     // Animations are registered *after* preload, so a custom hero sheet is
     // guaranteed to exist when the animation frames are resolved.
     registerAnimations(this, PLAYER_SPEC);
+    if (LEVEL_ONE_ART.hero) registerVisualAnimations(this, LEVEL_ONE_ART.hero);
+    registerStoryArt(this);
     this.scene.start(SCENES.TITLE);
   }
 }

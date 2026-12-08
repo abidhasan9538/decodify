@@ -29,7 +29,7 @@ export function createOracle(scene: GameScene, spec: SpawnSpec): Npc {
   const npc = new Npc(scene, spec.x, spec.y, { name: 'Oracle', lines: cache.get(key) ?? fallback });
   npc.setTint(0xb9a6ff);
 
-  if (word && !cache.has(key) && !asked.has(key)) {
+  if (import.meta.env.VITE_AI_ENABLED === 'true' && word && !cache.has(key) && !asked.has(key)) {
     asked.add(key);
     const prompt =
       `You are the Oracle in a winter platformer where players spell words to gain powers. ` +

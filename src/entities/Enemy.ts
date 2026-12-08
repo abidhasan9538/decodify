@@ -13,7 +13,9 @@ export abstract class Enemy extends Phaser.Physics.Arcade.Sprite {
   declare body: Phaser.Physics.Arcade.Body;
 
   alive = true;
+  health = 1;
   points = 100;
+  frozenUntil = 0;
   /** How fast the enemy patrols, px/s. */
   speed = 60;
 
@@ -27,7 +29,9 @@ export abstract class Enemy extends Phaser.Physics.Arcade.Sprite {
 
   override preUpdate(time: number, delta: number): void {
     super.preUpdate(time, delta);
-    if (this.alive) this.tick(time, delta);
+    if (!this.alive) return;
+    if (this.scene.time.now < this.frozenUntil) this.setVelocityX(0);
+    else this.tick(time, delta);
   }
 
   protected abstract tick(time: number, delta: number): void;

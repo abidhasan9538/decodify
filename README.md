@@ -1,5 +1,7 @@
 # Decodify: Spell It to Survive
 
+**To Me, My Fallen** follows a stranded explorer restoring the names Vael erased.
+
 > In Decodify you don't find power-ups. You **spell** them.
 
 Our entry for the **Decode December 2026 Online Preliminary Hackathon**, built on the Decodify
@@ -30,10 +32,16 @@ Open the printed URL, press **Enter** twice to reach Level 1. On Level Select, p
 | Move | `A` / `D` or Left / Right |
 | Navigate Level Select | arrow keys, `Enter` to play, `1`-`9` quick play |
 | Jump | `Space`, `W`, `Z`, or Up |
+| Melee / dodge | `X` / `V` (or Shift) |
+| Gaze Beam | `C` after defeating Kael |
+| Dialogue | `Enter` to advance, `Esc` to skip, or use the on-screen buttons |
+| Free a Hollow / Consume it | `F` / `C`, or select **FREE** / **CONSUME** on the choice screen |
 | Pause | `Esc` or `P` (then `Q` to quit to Level Select) |
 | Restart level (clears your letters) | `R` |
 | Mute / unmute sound | `M` |
 | Unlock all levels (Level Select) | `U` |
+| Preview the light finale (Level Select after `U`) | Toggle `J`, then select `1-6` |
+| Clear the current run checkpoint (Level Select) | `N` |
 | Physics tuning panel | `~` (backtick) |
 | Erase saved progress | `R` twice on the title screen |
 
@@ -54,19 +62,24 @@ The HUD shows your 5 letter slots, the active power, and which words your newest
 become (`→ HOP / GHOST`), so the rule teaches itself. Completing a word triggers a short hitstop, a
 chime, a camera punch-in and a **DECODED** banner; breaking one cracks the slots with a buzz.
 
-The HUD also counts enemies defeated by stomping. Kills carry into the next level. Restarting a
+The HUD also counts defeated enemies and bosses. Kills carry into the next level. Restarting a
 level restores the count you had when you entered it, and a new run starts at zero.
 
 ## Levels
 
 | Id | Name | What's new |
 | :--- | :--- | :--- |
-| 1-1 | First Steps | starter level, winter reskin, the Archivist sets up the story |
-| 1-2 | The Toolkit | starter level (springs, moving platform), winter reskin |
-| 1-3 | First Word | Spell HOP to clear two tall walls. Jump over the `S` decoy, then reach a safe landing and a wide arena beneath a purple planet. |
-| 1-4 | Thin Ice | Spell ICE, HOP, then ICE again to cross the pools and climb the wall. The exit is beyond a wide, dry arena under a darker sky. |
-| 1-5 | Small Talk | **new.** TINY crawl tunnels under blocks too tall to jump; Smudges guard the letters |
-| 1-6 | The Long Word | **new.** GHOST rune-walls plus every earlier word in one run |
+| 1-1 | Crash Landing | Learn HOP and melee, then meet a wounded survivor as the sky darkens. |
+| 1-2 | The Disturbance | Find antigravity boots, double-jump across the break, then fight Kael. |
+| 1-3 | The Drowned Reach | HOP through the ruins, freeze black water, and face Ysolde beneath a planet. |
+| 1-4 | The Severed Wind | Cross the pools, use GHOST and TINY, and face Rho. |
+| 1-5 | The Hollow Archive | Optional Level 4.5. Follow a TINY and HOP puzzle to the Nullcodex. |
+| 1-6 | The Long Dark | Use the four powers to reach Vael. Deliver the final blow with the Gaze Beam. |
+
+The game saves the latest run checkpoint in the browser. Choose **Resume** on its card to keep
+the run's locked choices. Free all three Hollows to visit the Archive, then read the Nullcodex to
+unlock the light ending. Direct judge entry into the finale defaults to dark. Pressing `N` clears
+the active run and keeps level unlocks and best scores.
 
 ## Custom mechanics and entities
 
@@ -85,7 +98,7 @@ level restores the count you had when you entered it, and a new run starts at ze
 
 ## Offline AI behaviour (bonus track)
 
-The Oracle can ask an OpenAI-compatible `/v1` endpoint (via `src/ai/client.ts`) for a fresh riddle
+With `VITE_AI_ENABLED=true` in `.env.local`, the Oracle can ask an OpenAI-compatible `/v1` endpoint (via `src/ai/client.ts`) for a fresh riddle
 about the level's word. Its hand-written riddle from the level JSON appears immediately and stays
 if the call fails, times out, or no gateway is configured. The call is never awaited in the game
 loop; replies pass through `cleanRiddles` (`src/systems/riddles.ts`, unit-tested), which drops lines
@@ -97,6 +110,7 @@ switched off.** No API keys are stored in the repo; configure `.env.local` (neve
 - Starter kit: [Decodify Starter](https://github.com/Forkship/Decodify_Starter) by the Decode December organizers.
 - Engine: [Phaser 3](https://phaser.io) (MIT).
 - Art: procedural canvas art from the starter, extended by our team.
+- Bosses, spirit allies, portraits, the Nullcodex, and combat effects: original Decodify sprite handoff supplied by the team.
 - Audio: synthesized at runtime with the Web Audio API; no audio files.
 - Built with help from AI coding assistants, as allowed by the rules.
 

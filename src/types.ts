@@ -5,8 +5,12 @@
  * why the level validator and the unit tests can use it in plain Node.
  */
 
+import type { BossId } from '@/config/story';
+import type { Ending } from '@/systems/Karma';
+
 /** The kinds of tile the level loader understands. */
 export type TileKind = 'solid' | 'oneway' | 'spike' | 'spring';
+export type CombatAction = 'melee' | 'beam' | 'dodge';
 
 /** A point in **tile** units (fractional values are allowed). */
 export interface TilePoint {
@@ -23,6 +27,13 @@ export interface SpawnSpec {
   x: number;
   y: number;
   [key: string]: unknown;
+}
+
+export interface StoryArena {
+  boss: BossId;
+  left: number;
+  right: number;
+  floor: number;
 }
 
 /**
@@ -49,6 +60,14 @@ export interface LevelDef {
   objects?: SpawnSpec[];
   /** Short line shown when the level starts. */
   hint?: string;
+  /** Story markers use the same tile coordinates as the map. */
+  story?: {
+    survivorAt?: number;
+    bootsAt?: number;
+    codexAt?: number;
+    wind?: readonly [number, number];
+    arena?: StoryArena;
+  };
 }
 
 export type ThemeName = 'meadow' | 'cave' | 'dusk' | 'winter';
@@ -71,6 +90,9 @@ export interface GameEvents {
   'lives:changed': { lives: number };
   'score:changed': { score: number };
   'kills:changed': { kills: number };
+  'boss:changed': { name: string; health: number; maxHealth: number; cue: string } | null;
+  'story:changed': { beamReadyAt: number; beam: boolean; silenceUntil: number };
+  'combat:input': CombatAction;
   'level:started': {
     levelId: string;
     name: string;
@@ -99,4 +121,6 @@ export interface RunResult {
   coins: number;
   score: number;
   lives: number;
+  nextLevelId?: string;
+  ending?: Ending;
 }

@@ -4,8 +4,10 @@ import { bus } from '@/core/EventBus';
 import { TEX } from '@/core/textures';
 import { getLevel } from '@/levels/worlds';
 import { gameState } from '@/systems/GameState';
-import { BUFFER_SIZE, candidates } from '@/systems/Spellbook';
+import { HOLLOWS } from '@/systems/Karma';
+import { BUFFER_SIZE, candidates, spellbook } from '@/systems/Spellbook';
 import { TouchControls } from '@/ui/TouchControls';
+import type { GameEvents } from '@/types';
 
 /**
  * Heads-up display, running as a parallel scene above the game.
@@ -28,6 +30,13 @@ export class HudScene extends Phaser.Scene {
   private hintText!: Phaser.GameObjects.Text;
   private banner!: Phaser.GameObjects.Text;
   private bannerSub!: Phaser.GameObjects.Text;
+  private spirits: Phaser.GameObjects.Text[] = [];
+  private beamText!: Phaser.GameObjects.Text;
+  private beamReadyAt = 0;
+  private silenceUntil = 0;
+  private bossLabel!: Phaser.GameObjects.Text;
+  private bossBar!: Phaser.GameObjects.Rectangle;
+  private bossTrack!: Phaser.GameObjects.Rectangle;
 
   constructor() {
     super(SCENES.HUD);
@@ -87,7 +96,7 @@ export class HudScene extends Phaser.Scene {
       .on('pointerdown', () => this.pauseGame());
 
     this.toast = this.add
-      .text(GAME.WIDTH / 2, 150, '', {
+      .text(GAME.WIDTH / 2, 184, '', {
         fontFamily: GAME.FONT,
         fontSize: '16px',
         color: '#ffffff',
@@ -101,6 +110,7 @@ export class HudScene extends Phaser.Scene {
       .setAlpha(0);
 
     this.createSpellHud();
+    this.createStoryHud();
     this.refreshStats();
 
     this.unsubscribers.push(
@@ -110,6 +120,12 @@ export class HudScene extends Phaser.Scene {
       bus.on('lives:changed', () => this.refreshStats()),
       bus.on('toast', ({ text }) => this.showToast(text)),
       bus.on('spell:changed', (change) => this.onSpell(change)),
+      bus.on('boss:changed', (boss) => this.showBoss(boss)),
+      bus.on('story:changed', ({ beamReadyAt, silenceUntil }) => {
+        this.beamReadyAt = beamReadyAt;
+        this.silenceUntil = silenceUntil;
+        this.refreshStats();
+      }),
     );
 
     if (level?.hint) {
@@ -126,6 +142,47 @@ export class HudScene extends Phaser.Scene {
       this.touch?.destroy();
       this.touch = undefined;
     });
+  }
+
+  override update(): void {
+    if (this.silenceUntil) {
+      if (this.time.now < this.silenceUntil) {
+        const scramble = '○×△◇⟡';
+        const offset = Math.floor(this.time.now / 180);
+        this.slotText.forEach((letter, index) => letter.setText(scramble[(index + offset) % scramble.length]));
+        this.powerText.setText('SILENCED');
+      } else {
+        this.silenceUntil = 0;
+        this.onSpell({ letters: spellbook.letters, word: spellbook.word, previous: null, reason: 'clear' });
+      }
+    }
+    if (!this.beamText || !gameState.beam) return;
+    const wait = Math.max(0, this.beamReadyAt - this.time.now);
+    this.beamText.setText(wait ? `BEAM ${(wait / 1000).toFixed(1)}s` : 'C  BEAM');
+  }
+
+  private createStoryHud(): void {
+    this.beamReadyAt = 0;
+    this.silenceUntil = 0;
+    const style = { fontFamily: GAME.MONO, fontSize: '14px', color: '#dbe7ff' };
+    this.spirits = HOLLOWS.map((name, index) => this.add.text(625 + index * 27, 27, name[0].toUpperCase(), style)
+      .setOrigin(0.5).setDepth(DEPTH.hud));
+    this.beamText = this.add.text(750, 27, '', style).setOrigin(0.5).setDepth(DEPTH.hud);
+    this.bossLabel = this.add.text(GAME.WIDTH / 2, 130, '', style).setOrigin(0.5).setDepth(DEPTH.hud);
+    this.bossTrack = this.add.rectangle(GAME.WIDTH / 2, 149, 310, 8, 0x261833, 0.95).setDepth(DEPTH.hud);
+    this.bossBar = this.add.rectangle(GAME.WIDTH / 2 - 155, 149, 310, 6, 0xff5388)
+      .setOrigin(0, 0.5).setDepth(DEPTH.hud + 1);
+    this.showBoss(null);
+  }
+
+  private showBoss(boss: GameEvents['boss:changed']): void {
+    this.bossLabel.setVisible(!!boss);
+    this.bossTrack.setVisible(!!boss);
+    this.bossBar.setVisible(!!boss);
+    if (boss) {
+      this.bossLabel.setText(boss.cue ? `${boss.name}  ·  ${boss.cue}` : boss.name);
+      this.bossBar.setScale(boss.health / boss.maxHealth, 1);
+    }
   }
 
   /* ---------------------------------------------------------- spelling */
@@ -309,8 +366,14 @@ export class HudScene extends Phaser.Scene {
     this.scoreText.setText(`SCORE ${gameState.score}`);
     this.killsText.setText(`KILLS ${gameState.kills}`);
     const filled = '♥'.repeat(gameState.lives);
-    const empty = '♡'.repeat(Math.max(0, 3 - gameState.lives));
+    const empty = '♡'.repeat(Math.max(0, gameState.maxLives - gameState.lives));
     this.livesText.setText(filled + empty);
+    const choices = gameState.karma.snapshot;
+    this.spirits.forEach((text, index) => {
+      const choice = choices[HOLLOWS[index]];
+      text.setColor(choice === 'freed' ? '#75f5d3' : choice === 'consumed' ? '#ff709e' : '#8490a6');
+    });
+    this.beamText?.setVisible(gameState.beam);
   }
 
   private showToast(text: string): void {

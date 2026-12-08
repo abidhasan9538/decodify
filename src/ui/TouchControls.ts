@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import { DEPTH, GAME } from '@/config/game';
+import { bus } from '@/core/EventBus';
 import { input } from '@/systems/InputManager';
+import type { CombatAction } from '@/types';
 
 /**
  * On-screen controls for touch devices.
@@ -17,6 +19,18 @@ export class TouchControls {
     this.makeButton(76, GAME.HEIGHT - 76, 38, '◀', 'left');
     this.makeButton(168, GAME.HEIGHT - 76, 38, '▶', 'right');
     this.makeButton(GAME.WIDTH - 84, GAME.HEIGHT - 92, 46, '⤒', 'jump');
+    this.makeAction(GAME.WIDTH - 189, GAME.HEIGHT - 68, 'X', 'melee');
+    this.makeAction(GAME.WIDTH - 264, GAME.HEIGHT - 68, 'V', 'dodge');
+    this.makeAction(GAME.WIDTH - 186, GAME.HEIGHT - 145, 'C', 'beam');
+  }
+
+  private makeAction(x: number, y: number, label: string, action: CombatAction): void {
+    const circle = this.scene.add.circle(x, y, 29, 0x172039, 0.67).setStrokeStyle(2, 0xffffff, 0.25)
+      .setDepth(DEPTH.hud).setInteractive();
+    const glyph = this.scene.add.text(x, y, label, { fontFamily: GAME.FONT, fontSize: '20px' })
+      .setOrigin(0.5).setDepth(DEPTH.hud);
+    circle.on('pointerdown', () => bus.emit('combat:input', action));
+    this.objects.push(circle, glyph);
   }
 
   private makeButton(

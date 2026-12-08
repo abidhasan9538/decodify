@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { DEPTH, GAME } from '@/config/game';
+import { LEVEL_ONE_ART } from '@/content/levelOneArt';
 import { TEX } from '@/core/textures';
 import type { BackdropName, Theme } from '@/types';
 
@@ -42,6 +43,21 @@ const PLANET = {
     { xOffset: -12, yOffset: 67, width: 205, height: 11, alpha: 0.27 },
   ],
 };
+
+/** Returns true when the imported sky can replace the default backdrop. */
+export function drawLevelOneLayers(scene: Phaser.Scene): boolean {
+  let hasSky = false;
+  for (const layer of LEVEL_ONE_ART.layers) {
+    if (!scene.textures.exists(layer.key)) continue;
+    scene.add.image(layer.x, layer.y, layer.key)
+      .setOrigin(0, 1)
+      .setDisplaySize(layer.width, layer.height)
+      .setScrollFactor(layer.scrollFactor, 0)
+      .setDepth(layer.depth);
+    if (layer.sky) hasSky = true;
+  }
+  return hasSky;
+}
 
 /**
  * Cheap parallax backdrop: three layers of shapes at different scroll factors.

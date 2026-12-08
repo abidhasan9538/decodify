@@ -84,8 +84,44 @@ export function validateLevel(raw: unknown, source = '<level>'): ValidationResul
     }
   }
 
+  if (!isRecord(level.playerStart)) fail('`playerStart` must provide tile coordinates');
   if (!isRecord(level.legend) || !isRecord(level.playerStart)) {
     return { errors, warnings };
+  }
+
+  if (level.story !== undefined) {
+    const story: unknown = level.story;
+    if (!isRecord(story)) fail('`story` must be an object');
+    else {
+      for (const key of ['survivorAt', 'bootsAt', 'codexAt'] as const) {
+        const position = story[key];
+        if (position !== undefined && (!isFiniteNumber(position) || position < 0 || position >= width)) {
+          fail(`story.${key} must be a tile column inside the map`);
+        }
+      }
+      if (story.wind !== undefined) {
+        const wind = story.wind;
+        if (!Array.isArray(wind) || wind.length !== 2 || !isFiniteNumber(wind[0]) || !isFiniteNumber(wind[1])
+          || wind[0] < 0 || wind[1] <= wind[0] || wind[1] >= width) fail('story.wind needs two increasing tile columns inside the map');
+      }
+      const arena = story.arena;
+      if (arena !== undefined) {
+        if (!isRecord(arena) || typeof arena.boss !== 'string' || !['kael', 'ysolde', 'rho', 'vael'].includes(arena.boss)
+          || !isFiniteNumber(arena.left) || !isFiniteNumber(arena.right) || !isFiniteNumber(arena.floor)
+          || ![arena.left, arena.right, arena.floor].every(Number.isInteger)
+          || arena.left < 2 || arena.right >= width || arena.right - arena.left < 8 || arena.floor < 5 || arena.floor >= height) {
+          fail('story.arena needs a known boss, room to fight, and tile bounds inside the map');
+        } else {
+          if ([...rows[arena.floor].slice(arena.left, arena.right)].some((char) => kindForChar(level as LevelDef, char) !== 'solid')) {
+            fail('story.arena needs a continuous solid floor');
+          }
+          const right = arena.right;
+          if (!Array.isArray(level.objects) || !level.objects.some((object) => object?.type === 'goal' && object.x > right)) {
+            fail('story.arena needs an exit beyond its right gate');
+          }
+        }
+      }
+    }
   }
 
   // ---- unknown characters in the map -----------------------------------

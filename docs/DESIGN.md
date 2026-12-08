@@ -79,15 +79,24 @@ when the level began. A new run starts at zero.
 
 ## 6. Levels
 
-The starter levels 1-1 and 1-2 stay first (reskinned to `winter`, plus one Oracle line each).
-New levels teach one idea each, then combine them.
+The story keeps the six level IDs and uses the original spells across the campaign.
 
 | Id | Name | Teaches | Beat-by-beat |
 |---|---|---|---|
-| 1-3 | First Word | HOP, breaking a word | Spell HOP for the first wall. Spell it again and jump over the `S` before the second wall. After the Walker, a raised landing leads to a flat arena and the exit. A large planet hangs in the purple sky. |
-| 1-4 | Thin Ice | ICE, switching words | `H I C E` gives ICE for the first pool. Spell HOP for the climb, then ICE for the second pool. A wide, dry arena leads to the exit under a darker sky. |
-| 1-5 | Small Talk | TINY, Smudge | crawl tunnels with stones inside them. Smudges patrol near stone rows and erase letters. Ending: TINY through a crawl into the goal. |
-| 1-6 | The Long Word (stretch) | GHOST, everything | runewalls, water, crawl and Smudges together. GHOST is 5 letters, so the whole buffer must be clean. |
+| 1-1 | Crash Landing | HOP and melee | A wounded survivor names Vael. The world darkens along the route and after the survivor dies. |
+| 1-2 | The Disturbance | Antigravity boots | Double-jump to the high ledge. Vael introduces the Hollows. Defeat Kael to unlock the beam. |
+| 1-3 | The Drowned Reach | HOP and ICE | Jump the ruins, freeze the pool, and defeat Ysolde beneath the planet. |
+| 1-4 | The Severed Wind | Switching words | Cross the pools, then pass a rune wall and crawl passage. Defeat Rho to open the next route. |
+| 1-5 | The Hollow Archive | TINY, HOP, TINY | The optional quiet path leads to the Nullcodex and the call. |
+| 1-6 | The Long Dark | All four powers and the beam | Vael knocks the hero down without taking a life. The player finishes the fight with the Gaze Beam. |
+
+### Names and endings
+
+The explorer can free Kael, Ysolde and Rho by choosing to restore their names, or consume their
+power. Choices are locked in the active run checkpoint. The Archive
+opens on the normal campaign route after all three are freed. Reading the Nullcodex there earns
+the light ending and three allies during the finale. A run without the call plays the dark ending.
+The `U` shortcut lets judges enter any stage independently. `J` after `U` enables a light-ending preview.
 
 Authoring rules:
 - Copy `src/levels/world1/_template.json`, set `"theme": "winter"`, add it to `src/levels/worlds.ts`.
@@ -122,9 +131,7 @@ setting is saved with `SaveManager`. The AudioContext starts on the first key pr
 
 ## 8. AI bonus: the Oracle (stretch)
 
-- On level start, `npc.oracle` calls `askLines()` from `src/ai/client.ts` with the level's
-  `word`, the death count and the current buffer, asking for 3 short riddle lines that never
-  say the word itself.
+- With `VITE_AI_ENABLED=true`, `npc.oracle` asks `askLines()` for short riddle lines about the level's word.
 - It never awaits in the game loop. When lines arrive it calls `Npc.setLines()`.
 - **Fallback:** the `lines` from the level JSON are shown immediately and stay if the call
   returns `null` (offline, timeout, bad reply). The game is identical with the gateway off.
@@ -138,4 +145,4 @@ setting is saved with `SaveManager`. The AudioContext starts on the first key pr
 
 ## 10. Out of scope (do not build)
 
-Word combining, more than 4 words, an inventory, a level editor, a story cutscene, multiple worlds.
+Word combining, more than 4 gameplay powers from glyph-stones, an inventory, a level editor, multiple worlds.

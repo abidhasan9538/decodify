@@ -1,4 +1,9 @@
 import { SAVE_KEY } from '@/config/game';
+import type { StoryCheckpoint } from '@/systems/GameState';
+import { Karma } from '@/systems/Karma';
+
+// The active run has its own key so existing unlocks and bests keep their format.
+const RUN_KEY = 'decodify.story-run.v1';
 
 /** Minimal storage interface so the save system is testable in Node. */
 export interface StorageLike {
@@ -124,7 +129,37 @@ export class SaveManager {
     this.persist();
   }
 
+  get run(): StoryCheckpoint | null {
+    try {
+      const text = this.storage?.getItem(RUN_KEY);
+      if (!text) return null;
+      const value = JSON.parse(text) as Partial<StoryCheckpoint>;
+      if (!value || typeof value.levelId !== 'string' || !/^1-[1-6]$/.test(value.levelId)) return null;
+      const count = (n: number | undefined, fallback: number) =>
+        typeof n === 'number' && Number.isSafeInteger(n) && n >= 0 ? n : fallback;
+      const maxLives = Math.max(3, Math.min(4, count(value.maxLives, 3)));
+      return {
+        levelId: value.levelId, karma: new Karma(value.karma).snapshot, boots: value.boots === true,
+        beam: value.beam === true, maxLives, lives: Math.min(maxLives, count(value.lives, maxLives)),
+        kills: count(value.kills, 0), coins: count(value.coins, 0), score: count(value.score, 0),
+        respawnTile: typeof value.respawnTile === 'number' && Number.isFinite(value.respawnTile) ? value.respawnTile : undefined,
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  saveRun(checkpoint: StoryCheckpoint): void {
+    if (checkpoint.preview) return;
+    try { this.storage?.setItem(RUN_KEY, JSON.stringify(checkpoint)); } catch { /* Private mode. */ }
+  }
+
+  clearRun(): void {
+    try { this.storage?.removeItem(RUN_KEY); } catch { /* Private mode. */ }
+  }
+
   reset(): void {
+    this.clearRun();
     this.data = defaultSave();
     this.persist();
   }

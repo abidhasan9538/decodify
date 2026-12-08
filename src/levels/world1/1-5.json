@@ -1,7 +1,7 @@
 {
   "id": "1-5",
   "world": 1,
-  "name": "Small Talk",
+  "name": "The Hollow Archive",
   "theme": "winter",
   "playerStart": {
     "x": 1,
@@ -13,7 +13,7 @@
     "^": "spike",
     "S": "spring"
   },
-  "hint": "Smudges erase your newest letter. Stomp them first!",
+  "hint": "Spell TINY to enter the stacks, then HOP and TINY to find the Nullcodex.",
   "map": [
     "..................................................................................",
     "..................................................................................",
@@ -69,11 +69,6 @@
       "char": "Y"
     },
     {
-      "type": "enemy.smudge",
-      "x": 13,
-      "y": 14
-    },
-    {
       "type": "crawl",
       "x": 20,
       "y": 14,
@@ -123,11 +118,6 @@
       "char": "P"
     },
     {
-      "type": "enemy.smudge",
-      "x": 36,
-      "y": 14
-    },
-    {
       "type": "letter",
       "x": 44,
       "y": 14,
@@ -150,11 +140,6 @@
       "x": 50,
       "y": 14,
       "char": "Y"
-    },
-    {
-      "type": "enemy.smudge",
-      "x": 50,
-      "y": 14
     },
     {
       "type": "crawl",
@@ -216,5 +201,8 @@
       "x": 77,
       "y": 14
     }
-  ]
+  ],
+  "story": {
+    "codexAt": 72
+  }
 }

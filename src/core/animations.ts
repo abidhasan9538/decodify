@@ -2,6 +2,41 @@ import Phaser from 'phaser';
 import { TEX } from '@/core/textures';
 import type { PlayerSpec } from '@/content/player';
 
+interface VisualClip {
+  frames: readonly number[];
+  frameRate: number;
+  repeat?: number;
+}
+
+export interface VisualSpriteSpec {
+  key: string;
+  width: number;
+  height: number;
+  originY: number;
+  clips: Readonly<Record<string, VisualClip>>;
+  /** Optional clips already registered from separate sheets. */
+  animationKeys?: Readonly<Record<string, string>>;
+}
+
+export function visualAnimationKey(texture: string, clip: string): string {
+  return `${texture}:${clip}`;
+}
+
+export function registerVisualAnimations(scene: Phaser.Scene, spec: VisualSpriteSpec): void {
+  if (!scene.textures.exists(spec.key)) return;
+  const texture = scene.textures.get(spec.key);
+  for (const [name, clip] of Object.entries(spec.clips)) {
+    if (clip.frames.length === 0 || !clip.frames.every((frame) => texture.has(String(frame)))) continue;
+    create(
+      scene,
+      visualAnimationKey(spec.key, name),
+      clip.frames.map((frame) => ({ key: spec.key, frame })),
+      clip.frameRate,
+      clip.repeat ?? 0,
+    );
+  }
+}
+
 /**
  * Animation definitions, built from the player spec so that swapping the hero
  * sheet is a data change rather than a code change.

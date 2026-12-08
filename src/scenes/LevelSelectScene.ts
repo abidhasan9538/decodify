@@ -5,6 +5,7 @@ import { createBackground } from '@/core/background';
 import { WORLDS, type World } from '@/levels/worlds';
 import { save } from '@/systems/SaveManager';
 import { gameState } from '@/systems/GameState';
+import { Karma } from '@/systems/Karma';
 import type { LevelDef } from '@/types';
 
 interface Card {
@@ -22,6 +23,8 @@ export class LevelSelectScene extends Phaser.Scene {
   private static readonly COLUMNS = 3;
   private cards: Card[] = [];
   private selected = 0;
+  private judgeMode = false;
+  private judgeLight = false;
 
   constructor() {
     super(SCENES.LEVEL_SELECT);
@@ -45,7 +48,7 @@ export class LevelSelectScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     this.add
-      .text(GAME.WIDTH / 2, 106, 'Beat a level to unlock the next one', {
+      .text(GAME.WIDTH / 2, 106, this.judgeLight ? 'Judge preview · light finale enabled' : 'Beat a level to unlock the next one', {
         fontFamily: GAME.FONT,
         fontSize: '16px',
         color: '#e6f0ff',
@@ -76,7 +79,7 @@ export class LevelSelectScene extends Phaser.Scene {
       .text(
         GAME.WIDTH / 2,
         GAME.HEIGHT - 34,
-        '← → ↑ ↓  select        ENTER  play        1-9  quick play        U  unlock all        ESC  back',
+        'ARROWS  select    ENTER  play    1-6  quick play    U  unlock all    N  clear run    ESC  back',
         { fontFamily: GAME.MONO, fontSize: '13px', color: '#ffffff', stroke: '#1b2a44', strokeThickness: 4 },
       )
       .setOrigin(0.5);
@@ -90,7 +93,19 @@ export class LevelSelectScene extends Phaser.Scene {
     this.input.keyboard?.on('keydown-ENTER', () => this.startSelected());
     this.input.keyboard?.on('keydown-SPACE', () => this.startSelected());
     this.input.keyboard?.on('keydown-U', () => {
+      this.judgeMode = true;
       save.unlockAll(WORLDS.flatMap((w) => w.levels.map((l) => l.id)));
+      this.scene.restart();
+    });
+    this.input.keyboard?.on('keydown-J', () => {
+      if (this.judgeMode) {
+        this.judgeLight = !this.judgeLight;
+        this.scene.restart();
+      }
+    });
+    this.input.keyboard?.on('keydown-N', () => {
+      save.clearRun();
+      gameState.reset();
       this.scene.restart();
     });
     this.input.keyboard?.on('keydown-ESC', () => this.scene.start(SCENES.TITLE));
@@ -106,7 +121,8 @@ export class LevelSelectScene extends Phaser.Scene {
   }
 
   private createCard(world: World, level: LevelDef, localIndex: number, y: number): void {
-    const unlocked = save.isUnlocked(level.id);
+    const checkpoint = save.run;
+    const unlocked = save.isUnlocked(level.id) && (level.id !== '1-5' || this.judgeMode || new Karma(checkpoint?.karma).allFreed);
     // Three columns, as many rows as needed: six levels no longer fit in one row.
     const width = 250;
     const height = 132;
@@ -150,7 +166,7 @@ export class LevelSelectScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     const badge = this.add
-      .text(0, height / 2 - 18, unlocked ? 'PLAY' : 'LOCKED', {
+      .text(0, height / 2 - 18, unlocked ? (checkpoint?.levelId === level.id ? 'RESUME' : 'PLAY') : 'LOCKED', {
         fontFamily: GAME.FONT,
         fontSize: '14px',
         fontStyle: 'bold',
@@ -195,7 +211,14 @@ export class LevelSelectScene extends Phaser.Scene {
       return;
     }
 
-    gameState.startRun(card.level.id);
+    const checkpoint = save.run;
+    const preview = this.judgeLight && ['1-5', '1-6'].includes(card.level.id);
+    if (checkpoint?.levelId === card.level.id && !preview) gameState.resume(checkpoint);
+    else gameState.startRun(card.level.id);
+    if (preview) {
+      gameState.preview = true;
+      gameState.karma = new Karma({ kael: 'freed', ysolde: 'freed', rho: 'freed', learnedTheCall: card.level.id === '1-6' });
+    }
     this.scene.start(SCENES.GAME, { levelId: card.level.id });
   }
 }

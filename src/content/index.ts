@@ -1,4 +1,5 @@
 import { registerEntity } from '@/core/Registry';
+import { WALKER_TOUGH } from '@/config/story';
 import { Coin } from '@/entities/Coin';
 import { Goal } from '@/entities/Goal';
 import { MovingPlatform } from '@/entities/MovingPlatform';
@@ -28,7 +29,15 @@ import { createOracle } from '@/content/oracle';
 
 registerEntity('coin', (scene, spec) => new Coin(scene, spec.x, spec.y));
 
-registerEntity('enemy.walker', (scene, spec) => new Walker(scene, spec.x, spec.y));
+registerEntity('enemy.walker', (scene, spec) => {
+  const enemy = new Walker(scene, spec.x, spec.y);
+  if (spec.variant === 'tough') {
+    enemy.health = WALKER_TOUGH.health;
+    enemy.speed = WALKER_TOUGH.speed;
+    enemy.setTint(0xdcb9ff);
+  }
+  return enemy;
+});
 
 registerEntity('goal', (scene, spec) => new Goal(scene, spec.x, spec.y));
 

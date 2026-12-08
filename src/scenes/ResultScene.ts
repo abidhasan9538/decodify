@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { DEPTH, GAME, SCENES } from '@/config/game';
 import { bus } from '@/core/EventBus';
-import { getLevel, nextLevel } from '@/levels/worlds';
+import { getLevel } from '@/levels/worlds';
 import { gameState } from '@/systems/GameState';
 import { save } from '@/systems/SaveManager';
 import { Button } from '@/ui/Button';
@@ -19,7 +19,7 @@ export class ResultScene extends Phaser.Scene {
     this.result = data;
     const complete = data.outcome === 'complete';
     const level = getLevel(data.levelId);
-    const next = nextLevel(data.levelId);
+    const next = data.nextLevelId ? getLevel(data.nextLevelId) : undefined;
     const best = save.bestFor(data.levelId);
 
     this.add
@@ -28,7 +28,7 @@ export class ResultScene extends Phaser.Scene {
       .setDepth(DEPTH.background);
 
     this.add
-      .text(GAME.WIDTH / 2, 118, complete ? 'LEVEL COMPLETE' : 'GAME OVER', {
+      .text(GAME.WIDTH / 2, 118, data.ending === 'light' ? 'DAWN RETURNS' : data.ending === 'dark' ? 'THE NEXT LONG DARK' : complete ? 'LEVEL COMPLETE' : 'GAME OVER', {
         fontFamily: GAME.FONT,
         fontSize: '54px',
         fontStyle: 'bold',
@@ -40,7 +40,7 @@ export class ResultScene extends Phaser.Scene {
       .setDepth(DEPTH.overlay);
 
     this.add
-      .text(GAME.WIDTH / 2, 172, level?.name ?? data.levelId, {
+      .text(GAME.WIDTH / 2, 172, data.ending ? 'Decodify · To Me, My Fallen' : level?.name ?? data.levelId, {
         fontFamily: GAME.FONT,
         fontSize: '20px',
         color: '#eaf3ff',
@@ -81,6 +81,11 @@ export class ResultScene extends Phaser.Scene {
         )
         .setOrigin(0.5)
         .setDepth(DEPTH.overlay);
+    }
+    if (data.ending) {
+      this.add.text(GAME.WIDTH / 2, 346, 'A Decode December 2026 entry by the Decodify team', {
+        fontFamily: GAME.MONO, fontSize: '13px', color: '#c9d6e8',
+      }).setOrigin(0.5).setDepth(DEPTH.overlay);
     }
 
     if (complete && next) {
@@ -123,7 +128,8 @@ export class ResultScene extends Phaser.Scene {
   }
 
   private retry(): void {
-    gameState.startRun(this.result.levelId);
+    if (!this.result.ending && gameState.currentLevelId === this.result.levelId) gameState.resume(gameState.checkpoint);
+    else gameState.startRun(this.result.levelId);
     this.scene.start(SCENES.GAME, { levelId: this.result.levelId });
   }
 

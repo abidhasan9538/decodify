@@ -6,6 +6,8 @@
  * created on the first key press or tap. `M` toggles mute (saved).
  */
 
+import { STORY_AUDIO } from '@/config/story';
+
 const MUTE_KEY = 'decodify.muted.v1';
 
 /** A minor-pentatonic scale over two octaves, in Hz (A3 upward). */
@@ -20,6 +22,7 @@ class Sfx {
   private musicTimer?: number;
   private nextNoteAt = 0;
   private step = 0;
+  private mood: keyof typeof STORY_AUDIO = 'quiet';
   muted = false;
 
   constructor() {
@@ -49,7 +52,7 @@ class Sfx {
     this.master.gain.value = this.muted ? 0 : 0.55;
     this.master.connect(this.ctx.destination);
     this.musicGain = this.ctx.createGain();
-    this.musicGain.gain.value = 0.16;
+    this.musicGain.gain.value = STORY_AUDIO[this.mood].level;
     this.musicGain.connect(this.master);
     this.startMusic();
   }
@@ -186,6 +189,18 @@ class Sfx {
     this.tone(660, 0.05, { wave: 'square', volume: 0.05 });
   }
 
+  music(mood: keyof typeof STORY_AUDIO): void {
+    this.mood = mood;
+    if (this.musicGain && this.ctx) {
+      this.musicGain.gain.setTargetAtTime(STORY_AUDIO[mood].level, this.ctx.currentTime, 0.12);
+    }
+  }
+
+  gaze(dark: boolean): void {
+    this.tone(dark ? 198 : 580, 0.23, { wave: 'triangle', volume: 0.14, slideTo: dark ? 83 : 1040 });
+    this.noise(0.17, 0.075, dark ? 620 : 4200);
+  }
+
   /* ------------------------------------------------------------- music */
 
   /**
@@ -201,10 +216,12 @@ class Sfx {
     this.nextNoteAt = ctx.currentTime + 0.1;
     this.musicTimer = window.setInterval(() => {
       if (!this.ctx || !this.musicGain) return;
+      if (this.ctx.currentTime - this.nextNoteAt > 0.5) this.nextNoteAt = this.ctx.currentTime;
       while (this.nextNoteAt < this.ctx.currentTime + 0.1) {
         const delay = Math.max(0, this.nextNoteAt - this.ctx.currentTime);
         const n = melody[this.step % melody.length];
-        this.tone(SCALE[n] * 2, 0.6, {
+        const pitch = STORY_AUDIO[this.mood].pitch;
+        this.tone(SCALE[n] * 2 * pitch, 0.6, {
           wave: 'triangle',
           volume: 0.35,
           delay,
@@ -212,7 +229,7 @@ class Sfx {
         });
         if (this.step % 2 === 0) {
           const b = bass[(this.step / 2) % bass.length];
-          this.tone(SCALE[b] / 2, 0.9, { wave: 'sine', volume: 0.5, delay, out: this.musicGain });
+          this.tone(SCALE[b] / 2 * pitch, 0.9, { wave: 'sine', volume: 0.5, delay, out: this.musicGain });
         }
         this.step += 1;
         this.nextNoteAt += stepTime;
