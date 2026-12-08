@@ -103,6 +103,9 @@ export class StoryBoss {
   get phaseTwo(): boolean {
     return this.hp <= this.spec.health * RULES.phaseTwoRatio;
   }
+  private get guardsFront(): boolean {
+    return this.id === 'kael' && !this.phaseTwo;
+  }
   private get tideHeight(): number {
     return this.phaseTwo ? RULES.highTideHeight : RULES.tideHeight;
   }
@@ -131,8 +134,7 @@ export class StoryBoss {
   strike(source: Strike, damage: number, fromX?: number): boolean {
     if (!this.alive || (this.finaleStarted && !this.canFinalBlow)) return false;
     if (
-      this.id === 'kael' &&
-      !this.phaseTwo &&
+      this.guardsFront &&
       (this.stage !== 'stunned' || (fromX !== undefined && (fromX - this.art.x) * this.facing > 0))
     )
       return false;
@@ -511,7 +513,7 @@ export class StoryBoss {
     this.art.setFlipX(this.facing < 0);
     this.ornament.clear();
     if (this.art.texture.key.startsWith('story-')) return;
-    if (this.id === 'kael' && !this.phaseTwo) {
+    if (this.guardsFront) {
       this.ornament
         .fillStyle(COLOUR.paper, 0.72)
         .fillRoundedRect(this.art.x + this.facing * 21 - 7, this.floor - 51, 15, 46, 4);
@@ -569,14 +571,12 @@ export class StoryBoss {
   }
 
   private publish(): void {
-    const cue =
-      this.stage === 'warning'
-        ? ATTACK_NAME[this.attack]
-        : this.id === 'vael' && this.canFinalBlow && this.hp === RULES.finishHealth
-          ? 'FINISH WITH GAZE BEAM'
-          : this.stage === 'stunned'
-            ? 'OPEN TO ATTACK'
-            : '';
+    let cue = '';
+    if (this.stage === 'warning') cue = ATTACK_NAME[this.attack];
+    else if (this.id === 'vael' && this.canFinalBlow && this.hp === RULES.finishHealth)
+      cue = 'FINISH WITH GAZE BEAM';
+    else if (this.stage === 'stunned')
+      cue = this.guardsFront ? 'ATTACK FROM BEHIND' : 'OPEN TO ATTACK';
     bus.emit('boss:changed', {
       name: this.spec.name,
       health: this.hp,

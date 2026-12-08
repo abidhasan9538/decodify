@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import type { GameScene } from '@/scenes/GameScene';
 
 /**
  * End-to-end smoke tests.
@@ -68,12 +69,25 @@ test('completing 1-1 unlocks 1-2 and Enter starts the next level', async ({ page
   const errors = collectErrors(page);
   await bootToLevel(page);
 
-  // Move the player onto the goal instead of playing the whole level. This
-  // tests the completion -> save -> next-level path without a long input
-  // sequence that would be brittle.
+  // Trigger the survivor dialogue before moving to the goal so the test can
+  // cover the story event and the level transition without a full traversal.
   await page.evaluate(() => {
-    const game = (window as { __DECODIFY__?: any }).__DECODIFY__;
-    const scene = game.scene.getScene('Game');
+    const scene = window.__DECODIFY__?.scene.getScene('Game') as GameScene;
+    const survivorAt = scene.levelDef.story?.survivorAt;
+    if (survivorAt === undefined) throw new Error('Level 1 survivor is missing');
+    const { x } = scene.level.tileToWorld(survivorAt, 0);
+    scene.player.body.reset(x, scene.player.y);
+  });
+
+  await page.waitForFunction(() => {
+    const scene = window.__DECODIFY__?.scene.getScene('Game') as GameScene | undefined;
+    return scene?.physics.world?.isPaused;
+  }, null, { timeout: 8000 });
+  await page.keyboard.press('Escape');
+
+  await page.evaluate(() => {
+    const scene = window.__DECODIFY__?.scene.getScene('Game') as GameScene;
+    if (!scene.level.goal) throw new Error('Level 1 goal is missing');
     scene.player.body.reset(scene.level.goal.x, scene.level.goal.y - 30);
   });
 
