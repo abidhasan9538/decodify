@@ -49,7 +49,7 @@ maxRun 265, tile 32 px, hero body 16×24):
 
 Each power is a small change in existing code: HOP scales `TUNING.jumpVelocity` in `Player`;
 ICE toggles a collider vs overlap on the `water` group; TINY uses `setScale` plus body resize;
-GHOST sets `collider.active = false` on the runewall collider.
+GHOST is a process callback on the player/runewall collider (`() => !player.ghost`).
 
 ## 4. Entities (level JSON `objects`)
 
@@ -59,7 +59,7 @@ All are registered in `src/content/index.ts` with `registerEntity()`. Coordinate
 |---|---|---|
 | `letter` | `{ "type": "letter", "x": 6, "y": 11, "char": "H" }` | glyph-stone, bobs gently, glows when its letter would complete a word |
 | `water` | `{ "type": "water", "x": 12, "y": 12, "w": 9 }` | freezing pool, `w` tiles wide, 1 tall. Kills unless ICE; with ICE it is solid and drawn frozen |
-| `runewall` | `{ "type": "runewall", "x": 20, "y": 8, "h": 4 }` | ink wall `h` tiles tall. Solid unless GHOST |
+| `runewall` | `{ "type": "runewall", "x": 20, "y": 8, "h": 4 }` | ink wall `h` tiles tall, from row `y` downward. Solid unless GHOST; put solid tiles above it so it cannot be jumped |
 | `crawl` | `{ "type": "crawl", "x": 30, "y": 11, "w": 4 }` | slab filling the top 18 px of each tile, leaving a 14 px gap: only TINY passes |
 | `enemy.smudge` | `{ "type": "enemy.smudge", "x": 15, "y": 10 }` | see section 5 |
 | `npc.oracle` | `{ "type": "npc.oracle", "x": 3, "y": 11, "word": "ICE", "lines": ["Cold makes rivers walkable."] }` | riddle NPC, AI-backed (section 8) |
