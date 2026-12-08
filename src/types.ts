@@ -49,7 +49,7 @@ export interface LevelDef {
   hint?: string;
 }
 
-export type ThemeName = 'meadow' | 'cave' | 'dusk';
+export type ThemeName = 'meadow' | 'cave' | 'dusk' | 'winter';
 
 /** Theme colours + which tile textures to draw. */
 export interface Theme {
@@ -58,6 +58,8 @@ export interface Theme {
   hillNear: number;
   cloud: number;
   accent: number;
+  /** Falling snow and snowy tiles. */
+  snow?: boolean;
 }
 
 /** Payloads for the global event bus. Add your own events here. */
@@ -76,6 +78,13 @@ export interface GameEvents {
   'level:complete': { levelId: string; coins: number; score: number; lives: number };
   'game:over': { levelId: string; coins: number; score: number };
   toast: { text: string };
+  /** The letter buffer changed. See src/systems/Spellbook.ts. */
+  'spell:changed': {
+    letters: string[];
+    word: string | null;
+    previous: string | null;
+    reason: 'add' | 'erase' | 'clear';
+  };
   'tuning:changed': { key: string; value: number };
 }
 

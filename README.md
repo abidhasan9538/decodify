@@ -1,126 +1,133 @@
-# Decodify: Decode December Online Preliminary Starter
+# Decodify: Spell It to Survive
 
-Decodify is a 2D Phaser 3 + TypeScript platformer starter kit for the **Decode December: Online Preliminary Hackathon** (5 hours, top 50 teams qualify for the Onsite Final).
+> In Decodify you don't find power-ups. You **spell** them.
 
-Two levels, three lives, coins, stompable enemies, springs, moving platforms, NPCs with dialogue, a level validator, and a live physics tuning panel already work out of the box. Every feature is either JSON data or a small module you can extend.
+Our entry for the **Decode December 2026 Online Preliminary Hackathon**, built on the Decodify
+platformer starter (Phaser 3 + TypeScript + Vite).
 
-## Prerequisites and quickstart
+Winter has frozen every word in the Archive. You are **Glyph**, a tiny ink spirit. Glyph-stones
+with letters stand all over each level, and **the last letters you touched spell your power**.
+Touch H, O, P to jump higher. Touch I, C, E to freeze deadly water into floor. Touch one wrong
+letter and the word breaks.
 
-Install **Node 22.12+ LTS** before the hackathon starts (`node -v` to verify).
+Full design: [docs/DESIGN.md](docs/DESIGN.md) · Team plan: [docs/TEAM_PLAN.md](docs/TEAM_PLAN.md)
+
+## Quick start
+
+Requires **Node 22.12+**.
 
 ```bash
 npm install
 npm run dev
 ```
 
-On Windows PowerShell, if `npm` fails with a script execution policy error, run `npm.cmd` (or use Command Prompt or Git Bash). Open the printed URL, press Enter twice, and play.
-
-## Keep the name
-
-The game must remain named **Decodify** across the title screen, browser tab (`index.html`), this README heading, and `package.json`. Change the levels, hero, story, mechanics, art, and audio, but keep the name so judging compares every team against the same baseline.
+Open the printed URL, press **Enter** twice to reach Level 1. On Level Select, press **`U`** to unlock every level.
 
 ## Controls
 
 | Action | Keys |
 | :--- | :--- |
 | Move | `A` / `D` or Left / Right |
+| Navigate Level Select | arrow keys, `Enter` to play, `1`-`9` quick play |
 | Jump | `Space`, `W`, `Z`, or Up |
-| Pause | `Esc` or `P` |
-| Restart level | `R` |
+| Pause | `Esc` or `P` (then `Q` to quit to Level Select) |
+| Restart level (clears your letters) | `R` |
+| Mute / unmute sound | `M` |
 | Unlock all levels (Level Select) | `U` |
-| Tuning panel | `~` (backtick) |
+| Physics tuning panel | `~` (backtick) |
 | Erase saved progress | `R` twice on the title screen |
 
-Touch devices get on-screen controls automatically. The base game ships silent on purpose; adding sound and music is [Challenge 11](docs/CHALLENGES.md#challenge-11--give-it-a-voice).
+## How spelling works
 
-## Hackathon rules and judging
+- Touching a glyph-stone adds its letter to a 5-letter buffer (shown in the HUD). The oldest letter falls off.
+- Your power is the **longest word your buffer ends with**. `H O P` gives HOP; `H I C E` still gives ICE.
+- Stones never disappear: step off and back on to use one again. Dying or pressing `R` clears the buffer.
 
-- **Time and cutoff:** 5 hours. The top 50 teams qualify for the Onsite Final.
-- **AI coding assistants:** Cursor, Copilot, Claude, Codex, and similar tools are allowed. Test and understand every change you submit.
-- **Originality rule:** Copying tutorial examples from [docs/CHALLENGES.md](docs/CHALLENGES.md) (`Bouncer`, `Gem`, `npc.keeper`) unchanged only meets the minimum `R3`/`R4` baseline. High Creativity scores require original mechanics, enemies, level design, or visual identity.
-- **Deliverables:** Your GitHub repository (or project folder), a **2 to 5 minute demo or explanatory video** showing your changes and gameplay, and a short change summary in your README (plus offline AI proof if you implement the AI track; a live URL is optional).
+| Word | Power |
+| :--- | :--- |
+| **HOP** | jump 1.3x higher: clears walls 5 tiles tall |
+| **ICE** | freezing water freezes into solid floor (without ICE it kills you) |
+| **TINY** | shrink to half size and slip under crawl slabs; you cannot stomp while tiny, and you grow back once a new word replaces TINY and there is headroom |
+| **GHOST** | turn translucent and walk through ink rune-walls |
 
-### Scoring rubric (100% Base + Up to 15% Bonus)
+The HUD shows your 5 letter slots, the active power, and which words your newest letters could still
+become (`→ HOP / GHOST`), so the rule teaches itself. Completing a word triggers a short hitstop, a
+chime, a camera punch-in and a **DECODED** banner; breaking one cracks the slots with a buzz.
 
-| Criterion | Weight | What judges look for |
-| :--- | :---: | :--- |
-| Gameplay and Fun | 30% | Playable, readable, fair progression, enjoyable for a first-time player |
-| Technical Execution | 25% | Clean data-driven code, zero console errors, passes `npm run check` |
-| Creativity and Identity | 25% | Original mechanics, enemies, level ideas, art, or theme |
-| Craft and Polish | 20% | Controls, visual readability, juice, feedback, audio |
-| AI Integration (Optional Bonus) | Up to +15% | Runtime AI feature (dialogue, levels, cast) with graceful offline fallback |
+## Levels
 
-A strong non-AI game competes at full 100% weight. If you add AI, the game must still boot and finish with the AI gateway switched off.
+| Id | Name | What's new |
+| :--- | :--- | :--- |
+| 1-1 | First Steps | starter level, winter reskin, the Archivist sets up the story |
+| 1-2 | The Toolkit | starter level (springs, moving platform), winter reskin |
+| 1-3 | First Word | **new.** Spell HOP to clear a 5-tall wall; an `S` decoy after a second `HOP` breaks your word unless you jump it |
+| 1-4 | Thin Ice | **new.** `H I C E` teaches that only the ending counts; freeze a pool, re-spell HOP for a wall, then ICE again on a plateau |
+| 1-5 | Small Talk | **new.** TINY crawl tunnels under blocks too tall to jump; Smudges guard the letters |
+| 1-6 | The Long Word | **new.** GHOST rune-walls plus every earlier word in one run |
 
-## What is in the box
+## Custom mechanics and entities
 
-- **1-1 "First Steps"** and **1-2 "The Toolkit"**, plus `_template.json` for new levels.
-- **Procedural canvas art** in `src/core/textures.ts`, plus ready-to-load PNG examples in `public/assets/`.
-- **Live tuning panel** (`~`) to adjust gravity, jump height, and acceleration during play.
-- **Level validator** (`npm run validate`) checking ragged maps, unknown legend characters, spawns inside walls, and missing goals.
-- **Unit and E2E tests** via Vitest and Playwright (`tests/`).
-- **Optional AI seam** in `src/ai/client.ts` (`ask`, `askJson`, `askLines`, `25 s` timeout) wired through Vite's `/llm` dev proxy for FreeLLMAPI or any OpenAI-compatible `/v1` endpoint. Read [docs/AI.md](docs/AI.md) before using it.
+| Name | What it does | Code |
+| :--- | :--- | :--- |
+| Spellbook | pure, unit-tested rule that turns your letter buffer into a power | `src/systems/Spellbook.ts` |
+| Glyph-stone (`letter`) | adds its letter to your buffer; stones that fit a word you could still spell glow brighter | `src/entities/Letter.ts` |
+| Freezing water (`water`) | kills you, unless you hold ICE; freezes tile by tile | `src/entities/Water.ts` |
+| Crawl gap (`crawl`) | a low slab only TINY fits under | `src/entities/Barriers.ts` |
+| Rune-wall (`runewall`) | only GHOST passes | `src/entities/Barriers.ts` |
+| **Smudge** (`enemy.smudge`) | original enemy: touching it erases your newest letter instead of hurting you; stomp it first | `src/entities/enemies/Smudge.ts` |
+| Oracle (`npc.oracle`) | gives a riddle for the word you need (AI or hand-written) | `src/content/oracle.ts` |
+| Synth audio | every sound effect and the music-box loop are made with Web Audio, no files | `src/systems/Sfx.ts` |
+| Juice | hitstop, DECODED banner, squash and stretch, shake, ink and snow particles, falling snow | `src/scenes/GameScene.ts`, `HudScene.ts` |
+| Winter theme | snowy tiles, palette and snowfall for every level and menu | `src/config/theme.ts`, `src/core/background.ts` |
+
+## Offline AI behaviour (bonus track)
+
+The Oracle can ask an OpenAI-compatible `/v1` endpoint (via `src/ai/client.ts`) for a fresh riddle
+about the level's word. Its hand-written riddle from the level JSON appears immediately and stays
+if the call fails, times out, or no gateway is configured. The call is never awaited in the game
+loop; replies pass through `cleanRiddles` (`src/systems/riddles.ts`, unit-tested), which drops lines
+that are too long or give the answer away, and are cached per level. **The game plays identically with AI
+switched off.** No API keys are stored in the repo; configure `.env.local` (never committed) as in [docs/AI.md](docs/AI.md).
+
+## Credits
+
+- Starter kit: [Decodify Starter](https://github.com/Forkship/Decodify_Starter) by the Decode December organizers.
+- Engine: [Phaser 3](https://phaser.io) (MIT).
+- Art: procedural canvas art from the starter, extended by our team.
+- Audio: synthesized at runtime with the Web Audio API; no audio files.
+- Built with help from AI coding assistants, as allowed by the rules.
+
+## Scripts
+
+| Command | What it does |
+| :--- | :--- |
+| `npm run dev` | Vite dev server with hot reload |
+| `npm run check` | Decodify identity check, secret scan, `validate`, `typecheck`, `test`, `build` |
+| `npm run validate` | validate every level JSON |
+| `npm test` | Vitest unit tests |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run build` | build static files into `dist/` |
+| `npm run preview` | serve the production build |
+| `npm run test:e2e` | Playwright smoke test (`npx playwright install chromium` once) |
 
 ## Project map
 
 ```text
 src/
-  main.ts                 Phaser config + scene list
-  types.ts                shared, Phaser-free data types
-  ai/client.ts            optional OpenAI-compatible client (unused by default)
-  config/                 game size, depth, physics tuning, themes
-  core/                   event bus, entity registry, procedural art, animations
-  content/                hero spec + custom entity registrations
-  data/legend.ts          map character -> tile kind rules
-  entities/               Player, Enemy, Walker, Coin, Npc, Goal, MovingPlatform
+  systems/Spellbook.ts    letter buffer -> active word (pure, unit-tested)
+  systems/riddles.ts      filter for AI riddles (pure, unit-tested)
+  systems/Sfx.ts          Web Audio synth sound effects and music
+  entities/               Player, Walker, Coin, Npc, Goal, ... + our entities
+  content/index.ts        entity registrations (level JSON "type" -> class)
   levels/                 worlds.ts + world1/*.json
   scenes/                 Boot, Title, LevelSelect, Game, HUD, Pause, Result
-  systems/                input, save, run state, level builder
-  ui/                     Button, TuningPanel, TouchControls
-  utils/                  math, level validation
-public/
-  assets/                 custom character PNGs
-  audio/                  optional sound files (Challenge 11)
-scripts/
-  validate-levels.ts      level JSON validator
-  verify-submission.ts    one-command pre-submission check (npm run check)
-docs/                     CHALLENGES.md, CHARACTERS.md, AI.md, EXTENDING.md, LEVEL_FORMAT.md, TUNING.md, ASSETS.md, Decodify_Problem_Statement.pdf
+  config/                 physics tuning, themes, game constants
+  ai/client.ts            optional OpenAI-compatible client
+docs/                     DESIGN.md, TEAM_PLAN.md + starter guides
+tests/unit/               Vitest tests
 ```
 
-## Common tasks
+## For judges
 
-| I want to... | Do this |
-| :--- | :--- |
-| Draw a character | Put art in `public/assets/`, load in `PreloadScene`, point a texture key at it |
-| Change the hero's look | Draw a 256x32 sheet and point `PLAYER_SPEC.texture` at it |
-| Change how the hero moves | Subclass `Player` and return it from `createPlayer` |
-| Add an NPC | Add `"type": "npc.keeper"` in level JSON, or register a type in `src/content/index.ts` |
-| Add an enemy | Copy `Walker`, change `tick()`, register in `src/content/index.ts` |
-| Add a level | Copy `_template.json`, import and add it in `src/levels/worlds.ts` |
-| Change physics feel | Press `~` and tune live, then copy values into `src/config/physics.ts` |
-| Add sound | Follow [CHALLENGES.md](docs/CHALLENGES.md#challenge-11--give-it-a-voice) |
-| Add runtime AI (Bonus) | Follow [docs/AI.md](docs/AI.md) |
-
-## Scripts and submission check
-
-Run `npm run check` before submitting. It verifies that the `Decodify` name is intact, checks `src/` for hardcoded API keys, and runs `validate`, `typecheck`, `test`, and `build`.
-
-| Command | What it does |
-| :--- | :--- |
-| `npm run dev` | Start Vite dev server with hot reload |
-| `npm run check` | Run Decodify identity check, secret scan, `validate`, `typecheck`, `test`, and `build` |
-| `npm run build` | Type-check and build static files into `dist/` |
-| `npm run preview` | Serve the production build locally |
-| `npm run typecheck` | Run `tsc --noEmit` |
-| `npm test` | Run Vitest unit tests |
-| `npm run test:e2e` | Run Playwright smoke test (`npx playwright install chromium` once) |
-| `npm run validate` | Validate every level JSON |
-| `npm run format` | Run Prettier across the project |
-
-## Deploying (optional)
-
-`vite.config.ts` sets `base: './'`, so `dist/` works on Vercel, Netlify, or GitHub Pages. Never commit `.env.local` or put real provider keys in `VITE_` variables.
-
-## Note for organizers and judges
-
-Read [docs/Decodify_Problem_Statement.pdf](docs/Decodify_Problem_Statement.pdf) and [docs/CHALLENGES.md](docs/CHALLENGES.md) before kickoff. On Level Select, press **`U`** to unlock every level in a team's build immediately so you can reach custom levels in seconds.
+On Level Select press **`U`** to unlock every level. The starter's original guides are still in
+`docs/` (CHALLENGES, EXTENDING, LEVEL_FORMAT, AI, TUNING, ASSETS, CHARACTERS).

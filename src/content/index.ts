@@ -4,6 +4,11 @@ import { Goal } from '@/entities/Goal';
 import { MovingPlatform } from '@/entities/MovingPlatform';
 import { Npc } from '@/entities/Npc';
 import { Walker } from '@/entities/enemies/Walker';
+import { Smudge } from '@/entities/enemies/Smudge';
+import { Crawl, RuneWall } from '@/entities/Barriers';
+import { Letter } from '@/entities/Letter';
+import { Water } from '@/entities/Water';
+import { createOracle } from '@/content/oracle';
 
 /**
  * ┌──────────────────────────────────────────────────────────────────┐
@@ -46,6 +51,26 @@ registerEntity('npc.keeper', (scene, spec) => {
 });
 
 /* ------------------------------------------------- PARTICIPANT ZONE ___ */
+
+// Decodify: Spell It to Survive. See docs/DESIGN.md section 4.
+
+registerEntity('letter', (scene, spec) => new Letter(scene, spec.x, spec.y, String(spec.char ?? '?')));
+
+registerEntity('water', (scene, spec) => new Water(scene, spec.x, spec.y, Number(spec.w ?? 1)).zone);
+
+registerEntity('crawl', (scene, spec) => {
+  new Crawl(scene, spec.x, spec.y, Number(spec.w ?? 1));
+  return scene.add.zone(spec.x, spec.y, 1, 1);
+});
+
+registerEntity('runewall', (scene, spec) => {
+  new RuneWall(scene, spec.x, spec.y, Number(spec.h ?? 1));
+  return scene.add.zone(spec.x, spec.y, 1, 1);
+});
+
+registerEntity('enemy.smudge', (scene, spec) => new Smudge(scene, spec.x, spec.y));
+
+registerEntity('npc.oracle', (scene, spec) => createOracle(scene, spec));
 
 // TODO(workshop): register your NPC here (challenge 1).
 // TODO(workshop): register your enemy here (challenge 2).

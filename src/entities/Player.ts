@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { DEPTH } from '@/config/game';
 import { TUNING } from '@/config/physics';
 import { input } from '@/systems/InputManager';
+import { sfx } from '@/systems/Sfx';
 import { approach } from '@/utils/math';
 import type { PlayerSpec } from '@/content/player';
 
@@ -38,6 +39,19 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   private jumpCutDone = true;
   private invulnUntil = 0;
   private facing = 1;
+  private wasGrounded = true;
+  private fallSpeed = 0;
+
+  /** Jump velocity multiplier. HOP sets it above 1. */
+  jumpScale = 1;
+  /** TINY: half size, can slip under crawl slabs, cannot stomp. */
+  tiny = false;
+  /** GHOST: drawn translucent; GameScene lets it pass rune-walls. */
+  ghost = false;
+  /** Visual scale multiplier for squash and stretch (never touches the body). */
+  private feet = 29;
+  private squashX = 1;
+  private squashY = 1;
 
   constructor(scene: Phaser.Scene, x: number, y: number, spec: PlayerSpec) {
     super(scene, x, y, spec.texture, spec.anims.idle[0] ?? 0);
@@ -47,8 +61,10 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     scene.physics.add.existing(this);
 
     this.setDepth(DEPTH.player);
-    this.body.setSize(spec.body.width, spec.body.height);
-    this.body.setOffset(spec.body.offsetX, spec.body.offsetY);
+    // Anchor at the feet so squash, stretch and TINY all keep the feet planted.
+    this.feet = spec.body.offsetY + spec.body.height;
+    this.setOrigin(0.5, this.feet / 32);
+    this.applyScale();
     this.body.setCollideWorldBounds(false);
     this.play(PLAYER_ANIM.idle);
   }
@@ -92,7 +108,9 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     // a chance to spend the press on an air jump instead.
     if (this.buffer > 0) {
       if (this.coyote > 0) {
-        this.body.setVelocityY(-TUNING.jumpVelocity);
+        this.body.setVelocityY(-TUNING.jumpVelocity * this.jumpScale);
+        sfx.jump(this.jumpScale > 1);
+        this.squash(0.75, 1.3);
         this.buffer = 0;
         this.coyote = 0;
         this.jumpCutDone = false;
@@ -118,8 +136,85 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       this.play(PLAYER_ANIM.idle, true);
     }
 
+    // --- landing -----------------------------------------------------------
+    if (onGround && !this.wasGrounded && this.fallSpeed > 260) {
+      this.squash(1.3, 0.72);
+      sfx.land();
+      this.emit('landed', this.fallSpeed);
+    }
+    this.wasGrounded = onGround;
+    this.fallSpeed = Math.max(0, this.body.velocity.y);
+
     // --- invulnerability blink -------------------------------------------
-    this.setAlpha(this.isInvulnerable(time) ? 0.45 + 0.25 * Math.sin(time / 55) : 1);
+    const base = this.ghost ? 0.5 : 1;
+    this.setAlpha(this.isInvulnerable(time) ? 0.45 + 0.25 * Math.sin(time / 55) : base);
+
+    // --- squash and stretch eases back to rest -----------------------------
+    const ease = Math.min(1, dt * 14);
+    this.squashX += (1 - this.squashX) * ease;
+    this.squashY += (1 - this.squashY) * ease;
+    if (Math.abs(this.squashX - 1) < 0.01) this.squashX = 1;
+    if (Math.abs(this.squashY - 1) < 0.01) this.squashY = 1;
+    this.applyScale();
+  }
+
+  /**
+   * Squash and stretch are applied through the scale, but the physics body is
+   * sized from the *base* scale only (see applyScale), so collisions never wobble.
+   */
+  squash(x: number, y: number): void {
+    this.squashX = x;
+    this.squashY = y;
+    this.applyScale();
+  }
+
+  /** Grow or shrink for TINY. The sprite is anchored at its feet, so they stay put. */
+  setTiny(tiny: boolean): void {
+    if (tiny === this.tiny) return;
+    this.tiny = tiny;
+    this.squash(tiny ? 1.4 : 0.7, tiny ? 0.6 : 1.4);
+  }
+
+  /** The current body height in px (for "is there room to grow?" checks). */
+  fullHeight(): number {
+    return this.spec.body.height;
+  }
+
+  /**
+   * Scale = size (TINY) x squash. The body is resized to cancel the squash,
+   * so the hitbox only ever reflects the base size and never wobbles.
+   */
+  private applyScale(): void {
+    const base = this.tiny ? 0.5 : 1;
+    const sx = base * this.squashX;
+    const sy = base * this.squashY;
+    const body = this.body;
+    const oldW = body.width;
+    const oldH = body.height;
+    const w = this.spec.body.width * base;
+    const h = this.spec.body.height * base;
+
+    this.setScale(sx, sy);
+    // Arcade multiplies source size and offset by the sprite scale, so feed it
+    // unscaled numbers. The offsets keep the body centred and its bottom on the feet.
+    body.setSize(w / sx, h / sy, false);
+    body.setOffset(16 - w / 2 / sx, this.feet - h / sy);
+    // Arcade only refreshes its cached scale (and so width/height) in
+    // preUpdate; sync it now so the rest of this frame sees the real size.
+    body.updateBounds();
+
+    // Keep the feet and centre where they are for the rest of this frame. The
+    // previous-frame positions move too, so postUpdate does not read the
+    // resize as motion and drag the sprite with it.
+    const dx = (oldW - body.width) / 2;
+    const dy = oldH - body.height;
+    if (dx !== 0 || dy !== 0) {
+      for (const v of [body.position, body.prev, body.prevFrame]) {
+        v.x += dx;
+        v.y += dy;
+      }
+    }
+    body.updateCenter();
   }
 
   /** A stomp bounce. Refills the jump so chaining feels good. */

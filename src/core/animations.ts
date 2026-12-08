@@ -25,6 +25,17 @@ export function registerAnimations(scene: Phaser.Scene, spec: PlayerSpec): void 
     6,
     -1,
   );
+
+  create(
+    scene,
+    'smudge-wobble',
+    [
+      { key: TEX.smudge, frame: 0 },
+      { key: TEX.smudge, frame: 1 },
+    ],
+    5,
+    -1,
+  );
 }
 
 function create(

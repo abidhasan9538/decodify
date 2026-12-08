@@ -26,6 +26,16 @@ export const TEX = {
   tileGrass: 'tile-grass',
   tileDirt: 'tile-dirt',
   tileOneway: 'tile-oneway',
+  tileSnow: 'tile-snow',
+  tileFrost: 'tile-frost',
+  stone: 'glyph-stone',
+  water: 'water',
+  ice: 'ice',
+  crawl: 'crawl',
+  runewall: 'runewall',
+  smudge: 'smudge',
+  snowflake: 'snowflake',
+  ink: 'ink-drop',
 } as const;
 
 /** The hero sheet is 8 frames of 32×32, laid out left to right. */
@@ -312,9 +322,9 @@ function drawWalker(ctx: Ctx): void {
 
 function drawHero(ctx: Ctx): void {
   const ink = '#241a12';
-  const body = '#f7a83c';
-  const bodyDark = '#d9842a';
-  const scarf = '#ef476f';
+  const body = '#3d5088';
+  const bodyDark = '#2a3763';
+  const scarf = '#4ff0e0';
   const shoe = '#2c2f3a';
 
   const drawFrame = (index: number) => {
@@ -427,6 +437,192 @@ function drawHero(ctx: Ctx): void {
   for (let i = 0; i < HERO_FRAME_COUNT; i++) drawFrame(i);
 }
 
+
+/* ---------------------------------------------------------- Decodify art */
+
+function drawFrost(ctx: Ctx): void {
+  ctx.fillStyle = '#5b6f93';
+  ctx.fillRect(0, 0, 32, 32);
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.12)';
+  ctx.fillRect(0, 22, 32, 10);
+  const rand = seededRandom(11);
+  for (let i = 0; i < 7; i++) {
+    ctx.fillStyle = rand() > 0.5 ? '#6f84aa' : '#4c5f82';
+    ctx.fillRect(Math.floor(rand() * 28), Math.floor(rand() * 28), 3, 2);
+  }
+  ctx.fillStyle = 'rgba(200, 230, 255, 0.35)';
+  ctx.fillRect(Math.floor(rand() * 26), Math.floor(rand() * 26), 2, 2);
+}
+
+function drawSnowTop(ctx: Ctx): void {
+  drawFrost(ctx);
+  ctx.fillStyle = '#dceaf7';
+  ctx.fillRect(0, 0, 32, 8);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, 32, 4);
+  // drips of snow hanging over the edge
+  ctx.fillStyle = '#dceaf7';
+  for (const [x, h] of [
+    [2, 4],
+    [9, 2],
+    [15, 5],
+    [22, 3],
+    [28, 4],
+  ]) {
+    rounded(ctx, x, 6, 4, h + 2, 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = 'rgba(120, 160, 210, 0.35)';
+  ctx.fillRect(0, 8, 32, 1);
+}
+
+function drawStone(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 32, 40);
+  // soft glow behind the stone
+  const glow = ctx.createRadialGradient(16, 18, 4, 16, 18, 16);
+  glow.addColorStop(0, 'rgba(90, 240, 225, 0.35)');
+  glow.addColorStop(1, 'rgba(90, 240, 225, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, 32, 40);
+  // body
+  ctx.fillStyle = '#2a3247';
+  rounded(ctx, 4, 4, 24, 32, 9);
+  ctx.fill();
+  const grad = ctx.createLinearGradient(0, 4, 0, 36);
+  grad.addColorStop(0, '#4a5878');
+  grad.addColorStop(1, '#2f3a55');
+  ctx.fillStyle = grad;
+  rounded(ctx, 5, 5, 22, 29, 8);
+  ctx.fill();
+  // carved face
+  ctx.fillStyle = '#1d2436';
+  rounded(ctx, 8, 9, 16, 20, 5);
+  ctx.fill();
+  // snow cap
+  ctx.fillStyle = '#eef6ff';
+  rounded(ctx, 6, 3, 20, 5, 3);
+  ctx.fill();
+  // base shadow
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+  rounded(ctx, 6, 35, 20, 4, 2);
+  ctx.fill();
+}
+
+function drawWater(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 32, 32);
+  const grad = ctx.createLinearGradient(0, 6, 0, 32);
+  grad.addColorStop(0, '#3b7fd1');
+  grad.addColorStop(1, '#173c78');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 8, 32, 24);
+  // wave crests
+  ctx.fillStyle = '#7fc0ff';
+  ctx.fillRect(0, 7, 32, 2);
+  ctx.fillStyle = '#b8e0ff';
+  ctx.fillRect(3, 6, 6, 2);
+  ctx.fillRect(19, 6, 6, 2);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+  ctx.fillRect(6, 14, 8, 1);
+  ctx.fillRect(18, 21, 9, 1);
+}
+
+function drawIce(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 32, 32);
+  const grad = ctx.createLinearGradient(0, 0, 0, 32);
+  grad.addColorStop(0, '#e9f8ff');
+  grad.addColorStop(1, '#8fd0f2');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 32, 32);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, 32, 3);
+  // cracks and shine
+  ctx.strokeStyle = 'rgba(70, 140, 200, 0.6)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(4, 12);
+  ctx.lineTo(11, 18);
+  ctx.lineTo(9, 26);
+  ctx.moveTo(11, 18);
+  ctx.lineTo(19, 16);
+  ctx.moveTo(24, 10);
+  ctx.lineTo(27, 22);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+  ctx.fillRect(20, 12, 2, 6);
+}
+
+function drawCrawl(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 32, 32);
+  // an ink slab hanging from the ceiling, 18 px tall, with drips
+  ctx.fillStyle = '#151a2b';
+  ctx.fillRect(0, 0, 32, 18);
+  ctx.fillStyle = '#26304a';
+  ctx.fillRect(0, 0, 32, 4);
+  ctx.fillStyle = '#151a2b';
+  for (const [x, h] of [
+    [4, 4],
+    [13, 2],
+    [21, 5],
+    [28, 3],
+  ]) {
+    rounded(ctx, x, 15, 3, h + 3, 1.5);
+    ctx.fill();
+  }
+  ctx.fillStyle = '#5ae0d2';
+  ctx.fillRect(6, 9, 4, 2);
+  ctx.fillRect(18, 8, 6, 2);
+}
+
+function drawRunewall(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 32, 32);
+  ctx.fillStyle = '#1b1530';
+  ctx.fillRect(4, 0, 24, 32);
+  ctx.fillStyle = '#2d2350';
+  ctx.fillRect(4, 0, 4, 32);
+  ctx.strokeStyle = '#b89cff';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(12, 6);
+  ctx.lineTo(20, 12);
+  ctx.lineTo(12, 18);
+  ctx.moveTo(20, 20);
+  ctx.lineTo(20, 27);
+  ctx.moveTo(15, 24);
+  ctx.lineTo(24, 24);
+  ctx.stroke();
+}
+
+function drawSmudge(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 64, 32);
+  const frame = (ox: number, stretch: number) => {
+    // wobbling ink blot
+    ctx.fillStyle = '#0d0f1a';
+    ctx.beginPath();
+    ctx.ellipse(ox + 16, 21 - stretch / 2, 12 + stretch / 2, 9 + stretch / 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    circle(ctx, ox + 7, 26, 4);
+    ctx.fill();
+    circle(ctx, ox + 25, 27, 3.5);
+    ctx.fill();
+    circle(ctx, ox + 16, 11 - stretch, 5);
+    ctx.fill();
+    // sheen
+    ctx.fillStyle = 'rgba(120, 140, 200, 0.45)';
+    ctx.beginPath();
+    ctx.ellipse(ox + 11, 16 - stretch / 2, 4, 2, -0.5, 0, Math.PI * 2);
+    ctx.fill();
+    // one big eye
+    ctx.fillStyle = '#ffffff';
+    circle(ctx, ox + 18, 19 - stretch / 2, 4.5);
+    ctx.fill();
+    ctx.fillStyle = '#ff4d6d';
+    circle(ctx, ox + 19, 19.5 - stretch / 2, 2.2);
+    ctx.fill();
+  };
+  frame(0, 0);
+  frame(32, 2);
+}
+
 /* ------------------------------------------------------------------- entry */
 
 export function createGameTextures(scene: Phaser.Scene): void {
@@ -440,6 +636,24 @@ export function createGameTextures(scene: Phaser.Scene): void {
   makeCanvas(scene, TEX.goal, 32, 96, drawGoal);
   makeCanvas(scene, TEX.npc, 32, 32, drawNpc);
   makeCanvas(scene, TEX.walker, 64, 32, drawWalker);
+  makeCanvas(scene, TEX.tileFrost, 32, 32, drawFrost);
+  makeCanvas(scene, TEX.tileSnow, 32, 32, drawSnowTop);
+  makeCanvas(scene, TEX.stone, 32, 40, drawStone);
+  makeCanvas(scene, TEX.water, 32, 32, drawWater);
+  makeCanvas(scene, TEX.ice, 32, 32, drawIce);
+  makeCanvas(scene, TEX.crawl, 32, 32, drawCrawl);
+  makeCanvas(scene, TEX.runewall, 32, 32, drawRunewall);
+  makeCanvas(scene, TEX.smudge, 64, 32, drawSmudge);
+  makeCanvas(scene, TEX.snowflake, 6, 6, (ctx) => {
+    circle(ctx, 3, 3, 2.5);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+  });
+  makeCanvas(scene, TEX.ink, 8, 8, (ctx) => {
+    circle(ctx, 4, 4, 4);
+    ctx.fillStyle = '#0d0f1a';
+    ctx.fill();
+  });
   makeCanvas(scene, TEX.particle, 8, 8, (ctx) => {
     circle(ctx, 4, 4, 4);
     ctx.fillStyle = '#ffffff';
@@ -453,6 +667,7 @@ export function createGameTextures(scene: Phaser.Scene): void {
   addStripFrames(scene, TEX.hero, HERO_FRAME_COUNT, HERO_FRAME_SIZE);
 
   addStripFrames(scene, TEX.walker, 2, 32);
+  addStripFrames(scene, TEX.smudge, 2, 32);
 }
 
 function addStripFrames(scene: Phaser.Scene, key: string, count: number, size: number): void {

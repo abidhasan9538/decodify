@@ -2,7 +2,7 @@
   "id": "1-2",
   "world": 1,
   "name": "The Toolkit",
-  "theme": "dusk",
+  "theme": "winter",
   "playerStart": {
     "x": 2,
     "y": 13
@@ -38,10 +38,10 @@
       "type": "npc.keeper",
       "x": 5,
       "y": 14,
-      "name": "Keeper",
+      "name": "Archivist",
       "lines": [
-        "Welcome to the workshop!",
-        "Open src/content/index.ts to add your own rules.",
+        "Springs still work in the cold.",
+        "Ahead, the letters wake up. Touch them to spell.",
         "The spring over there is very proud of itself."
       ]
     },

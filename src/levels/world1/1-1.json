@@ -2,7 +2,7 @@
   "id": "1-1",
   "world": 1,
   "name": "First Steps",
-  "theme": "meadow",
+  "theme": "winter",
   "playerStart": {
     "x": 2,
     "y": 13
@@ -34,6 +34,17 @@
     "####################....################....####################"
   ],
   "objects": [
+    {
+      "type": "npc.keeper",
+      "x": 5,
+      "y": 14,
+      "name": "Archivist",
+      "lines": [
+        "Winter froze every word in the Archive.",
+        "You are Glyph, a little ink spirit.",
+        "Out there, letters are power. First, learn to move."
+      ]
+    },
     {
       "type": "coin",
       "x": 4,

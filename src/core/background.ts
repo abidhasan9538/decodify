@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { DEPTH, GAME } from '@/config/game';
+import { TEX } from '@/core/textures';
 import type { Theme } from '@/types';
 
 /**
@@ -45,4 +46,27 @@ export function createBackground(scene: Phaser.Scene, theme: Theme, widthPx: num
     clouds.fillEllipse(x, y, 150, 34);
     clouds.fillEllipse(x + 50, y - 12, 100, 30);
   }
+
+  if (theme.snow) addSnowfall(scene);
+}
+
+/** Two layers of falling snow pinned to the camera: slow far flakes, faster near ones. */
+function addSnowfall(scene: Phaser.Scene): void {
+  const layer = (depth: number, scale: number, speed: number, alpha: number, frequency: number) =>
+    scene.add
+      .particles(0, -10, TEX.snowflake, {
+        x: { min: -40, max: GAME.WIDTH + 40 },
+        lifespan: 9000,
+        speedY: { min: speed * 0.7, max: speed },
+        speedX: { min: -18, max: 10 },
+        scale: { min: scale * 0.6, max: scale },
+        alpha,
+        frequency,
+        advance: 8000,
+      })
+      .setScrollFactor(0)
+      .setDepth(depth);
+
+  layer(DEPTH.clouds + 1, 0.6, 32, 0.6, 90);
+  layer(DEPTH.effects - 1, 1, 60, 0.85, 260);
 }

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { DEPTH, GAME } from '@/config/game';
+import { resolveTheme } from '@/config/theme';
 import { createEntity } from '@/core/Registry';
 import { TEX } from '@/core/textures';
 import { levelHeight, levelWidth, kindForChar } from '@/data/legend';
@@ -78,6 +79,9 @@ export class LevelManager {
   }
 
   private buildTiles(): void {
+    const snowy = resolveTheme(this.def.theme).snow === true;
+    const topTex = snowy ? TEX.tileSnow : TEX.tileGrass;
+    const fillTex = snowy ? TEX.tileFrost : TEX.tileDirt;
     for (let y = 0; y < this.heightTiles; y++) {
       for (let x = 0; x < this.widthTiles; x++) {
         const kind = this.kindAt(x, y);
@@ -91,7 +95,7 @@ export class LevelManager {
             this.solidGrid.add(`${x},${y}`);
             const exposedTop = this.kindAt(x, y - 1) !== 'solid';
             this.scene.add
-              .image(px, py, exposedTop ? TEX.tileGrass : TEX.tileDirt)
+              .image(px, py, exposedTop ? topTex : fillTex)
               .setDepth(DEPTH.tiles);
             break;
           }
@@ -140,6 +144,17 @@ export class LevelManager {
         body.checkCollision.right = false;
         this.oneways.add(rect);
       } else {
+        // Rows are separate bodies, so a tall wall is a stack of runs. Arcade
+        // resolves Y first, which turns each hidden seam into a "ceiling" that
+        // stops a jump pressed against the wall. Faces buried in solid tiles
+        // can never be touched legitimately, so switch them off.
+        const covered = (row: number) => {
+          if (row < 0 || row >= this.heightTiles) return false;
+          for (let x = runStart; x < endExclusive; x++) if (this.kindAt(x, row) !== 'solid') return false;
+          return true;
+        };
+        if (covered(y + 1)) body.checkCollision.down = false;
+        if (covered(y - 1)) body.checkCollision.up = false;
         this.solids.add(rect);
       }
       runStart = -1;

@@ -22,6 +22,14 @@ export const THEMES: Record<ThemeName, Theme> = {
     cloud: 0x4b4e73,
     accent: 0x8f7bd8,
   },
+  winter: {
+    sky: 0x9cc4e4,
+    hillFar: 0xd6e6f5,
+    hillNear: 0xb7cde4,
+    cloud: 0xffffff,
+    accent: 0x4ff0e0,
+    snow: true,
+  },
   dusk: {
     sky: 0x3b2b57,
     hillFar: 0x5b3f74,
